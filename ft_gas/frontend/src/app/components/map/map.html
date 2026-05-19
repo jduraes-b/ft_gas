@@ -1,0 +1,150 @@
+<div class="map-wrapper">
+
+  <!-- Floating controls -->
+  <div class="controls">
+    <div class="search-row">
+      <input
+        class="search-input"
+        type="text"
+        placeholder="City or address in Portugal..."
+        [(ngModel)]="searchQuery"
+        (keydown)="onKeyDown($event)"
+      />
+      <button class="btn-icon" (click)="searchAddress()" [disabled]="searching()" title="Search">
+        {{ searching() ? '…' : '🔍' }}
+      </button>
+      <button class="btn-icon btn-locate" (click)="useMyLocation()" [disabled]="searching()" title="Use my location">
+        📍
+      </button>
+    </div>
+
+    <div class="radius-row">
+      <label>
+        <span>Radius:</span>
+        <strong>{{ radius() }} km</strong>
+      </label>
+      <input
+        type="range"
+        min="1"
+        max="50"
+        [value]="radius()"
+        (input)="onRadiusChange($any($event.target).value)"
+      />
+      @if (stationsFound() >= 0) {
+        <span class="found-badge">{{ stationsFound() }} stations</span>
+      }
+    </div>
+
+    @if (searchError()) {
+      <div class="search-error">{{ searchError() }}</div>
+    }
+
+    @if (fuelTypes().length > 0) {
+      <div class="averages-section">
+        <span class="averages-label">National averages</span>
+        <div class="averages-grid">
+          @for (ft of fuelTypes(); track ft.fuel_type_id) {
+            <span class="avg-name" [title]="ft.fuel_type">{{ ft.fuel_type }}</span>
+            <span class="avg-price">{{ formatPrice(ft.avg_price) }}</span>
+          }
+        </div>
+      </div>
+
+      @if (gplTypeId() !== null || electricTypeId() !== null) {
+        <div class="quick-filters">
+          @if (gplTypeId() !== null) {
+            <button class="quick-pill"
+              [class.quick-pill--active]="quickFuelActive() === gplTypeId()"
+              (click)="onQuickFuel(gplTypeId()!)">&#x26FD; GPL</button>
+          }
+          @if (electricTypeId() !== null) {
+            <button class="quick-pill"
+              [class.quick-pill--active]="quickFuelActive() === electricTypeId()"
+              (click)="onQuickFuel(electricTypeId()!)">&#x26A1; Electric</button>
+          }
+        </div>
+      }
+
+      <div class="cheapest-select-row">
+        <select [value]="selectedFuelTypeId() ?? ''" (change)="onCheapestSelectChange($any($event.target).value)">
+          <option value="">25% cheapest</option>
+          @for (ft of fuelTypes(); track ft.fuel_type_id) {
+            <option [value]="ft.fuel_type_id">Cheapest 25% — {{ ft.fuel_type }}</option>
+          }
+        </select>
+      </div>
+
+      @if (brands().length > 0) {
+        <div class="filter-row">
+          <select [value]="selectedBrand()" (change)="onBrandChange($any($event.target).value)">
+            <option value="">All brands</option>
+            @for (b of brands(); track b) {
+              <option [value]="b">{{ b }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      @if (cheapest25()) {
+        <p class="filter-hint">Showing only the cheapest stations for {{ activeFuelName() }}</p>
+      }
+    }
+  </div>
+
+  <!-- Leaflet map -->
+  <div #mapEl class="map-el"></div>
+
+  <!-- Station detail panel -->
+  <div class="panel" [class.panel--open]="panelOpen()">
+    <button class="panel-close" (click)="closePanel()">✕</button>
+
+    @if (selectedStation(); as s) {
+      <div class="panel-brand">{{ s.brand || 'Unknown Brand' }}</div>
+      <h2 class="panel-name">{{ s.name }}</h2>
+
+      <div class="panel-meta">
+        <span>{{ s.address }}</span>
+        <span>{{ s.city }}{{ s.district ? ', ' + s.district : '' }}{{ s.postal_code ? ' · ' + s.postal_code : '' }}</span>
+      </div>
+
+      @if (s.distance_km != null) {
+        <div class="panel-distance">{{ s.distance_km }} km away</div>
+      }
+
+      <a class="panel-maps-link" [href]="mapsUrl(s)" target="_blank" rel="noopener noreferrer">
+        Open in Google Maps ↗
+      </a>
+
+      <hr class="panel-divider" />
+
+      <h3 class="panel-prices-title">Fuel Prices</h3>
+
+      @if (loadingPrices()) {
+        <p class="panel-loading">Loading prices...</p>
+      } @else if (selectedPrices().length === 0) {
+        <p class="panel-empty">No price data available for this station.</p>
+      } @else {
+        <div class="prices-list">
+          @for (p of selectedPrices(); track p.fuel_code) {
+            @let diff = priceDiff(p.price, p.fuel_type_id);
+            <div class="price-row">
+              <span class="fuel-name">{{ p.fuel_type }}</span>
+              <div class="price-right">
+                <span class="fuel-price">{{ formatPrice(p.price) }}</span>
+                @if (diff !== null) {
+                  <span
+                    class="price-vs-avg"
+                    [class.price-cheaper]="diff < 0"
+                    [class.price-pricier]="diff > 0"
+                    title="Compared to national average">{{ priceDiffLabel(diff) }}</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+        <p class="price-updated">Updated {{ formatDate(selectedPrices()[0].date_recorded) }}</p>
+      }
+    }
+  </div>
+
+</div>

@@ -1,0 +1,140 @@
+<div class="fill-wrapper">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h2 class="sidebar-title">Fill Tank</h2>
+    <p class="sidebar-subtitle">Find the cheapest real stop — price + fuel used to get there.</p>
+
+    <!-- Location -->
+    <div class="section-label">Your location</div>
+    <div class="search-row">
+      <input class="route-input" type="text"
+        [value]="searchQuery()"
+        (input)="searchQuery.set($any($event.target).value)"
+        placeholder="City, address or postal code..."
+        (keydown.enter)="searchLocation()" />
+      <button class="btn-icon" (click)="searchLocation()" [disabled]="searching()">
+        {{ searching() ? '…' : '🔍' }}
+      </button>
+      <button class="btn-icon btn-locate" (click)="useMyLocation()" [disabled]="searching()" title="Use my location">
+        📍
+      </button>
+    </div>
+
+    @if (searchError()) {
+      <p class="plan-error">{{ searchError() }}</p>
+    }
+
+    <!-- Fuel type (required) -->
+    @if (fuelTypes().length > 0) {
+      <div class="section-label">Fuel type <span class="required">required</span></div>
+      <select class="full-select" [value]="selectedFuelTypeId() ?? ''" (change)="onFuelTypeChange($any($event.target).value)">
+        <option value="">Select fuel type...</option>
+        @for (ft of fuelTypes(); track ft.fuel_type_id) {
+          <option [value]="ft.fuel_type_id">{{ ft.fuel_type }}</option>
+        }
+      </select>
+    }
+
+    <!-- Car params -->
+    <div class="section-label">Car parameters</div>
+    <div class="params-grid">
+      <div class="param-group">
+        <label>Tank size</label>
+        <div class="param-input-wrap">
+          <input type="number" [value]="tankLiters()" min="5" max="200"
+            (change)="onTankChange($any($event.target).value)" />
+          <span class="param-unit">L</span>
+        </div>
+      </div>
+      <div class="param-group">
+        <label>Consumption</label>
+        <div class="param-input-wrap">
+          <input type="number" [value]="consumption()" min="1" max="30" step="0.1"
+            (change)="onConsumptionChange($any($event.target).value)" />
+          <span class="param-unit">L/100km</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Radius -->
+    <div class="option-row--range">
+      <label>Search radius <strong>{{ radius() }} km</strong></label>
+      <input type="range" min="1" max="50" [value]="radius()"
+        (input)="onRadiusChange($any($event.target).value)"
+        (change)="applyRadius()" />
+    </div>
+
+    <!-- National avg reference -->
+    @if (avgFillCost() !== null) {
+      <div class="avg-ref">
+        <span class="avg-ref-label">Avg fill cost ({{ activeFuelName() }})</span>
+        <span class="avg-ref-val">{{ formatEur(avgFillCost()!) }}</span>
+      </div>
+    }
+
+    <!-- Best deal -->
+    @if (bestResult(); as best) {
+      <div class="best-deal" [class.best-deal--saving]="best.savings_vs_avg > 0" [class.best-deal--losing]="best.savings_vs_avg <= 0">
+        <div class="best-deal-tag">{{ best.savings_vs_avg > 0 ? '🏆 Best deal nearby' : '📍 Closest option' }}</div>
+        <div class="best-deal-brand">{{ best.brand }} — {{ best.city }}</div>
+        <a class="card-maps-link" [href]="mapsUrl(best)" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>
+        <div class="best-deal-breakdown">
+          <span>{{ best.distance_km }} km away</span>
+          <span>{{ formatEur(best.travel_cost) }} to get there ({{ best.liters_to_get_there }}L)</span>
+          <span>{{ formatEur(best.fill_cost) }} to fill up</span>
+        </div>
+        <div class="best-deal-total">Total: {{ formatEur(best.total_cost) }}</div>
+        @if (best.savings_vs_avg > 0) {
+          <div class="best-deal-saving">💰 Save {{ formatEur(best.savings_vs_avg) }} vs national avg</div>
+        } @else {
+          <div class="best-deal-pricier">{{ formatEur(-best.savings_vs_avg) }} above avg fill price</div>
+        }
+      </div>
+    }
+
+    <!-- Results list -->
+    @if (results().length > 0) {
+      <div class="section-label">Nearby stations — sorted by true cost</div>
+      <div class="results-list">
+        @for (r of results(); track r.id; let i = $index) {
+          <div class="result-card"
+            [class.result-card--active]="selectedResult()?.id === r.id"
+            [class.result-card--best]="i === 0"
+            (click)="selectResult(r)">
+            <div class="card-header">
+              @if (i === 0) { <span class="rank-badge rank-best">1st</span> }
+              @else if (i === 1) { <span class="rank-badge rank-2nd">2nd</span> }
+              @else if (i === 2) { <span class="rank-badge rank-3rd">3rd</span> }
+              @else { <span class="rank-badge">{{ i + 1 }}</span> }
+              <span class="card-brand">{{ r.brand }}</span>
+              <span class="card-total">{{ formatEur(r.total_cost) }}</span>
+            </div>
+            <div class="card-name">{{ r.name }}</div>
+            <div class="card-meta">
+              <span>{{ r.city }} &middot; {{ r.distance_km }} km away</span>
+              <a class="card-maps-link" [href]="mapsUrl(r)" target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()">Maps ↗</a>
+            </div>
+            <div class="card-breakdown">
+              <span>Fill: {{ formatEur(r.fill_cost) }}</span>
+              <span class="breakdown-sep">+</span>
+              <span>Drive: {{ formatEur(r.travel_cost) }} ({{ r.liters_to_get_there }}L)</span>
+            </div>
+            <div class="card-price-row">
+              <span class="card-price-tag">{{ formatPrice(r.current_price!) }}/L</span>
+              @if (r.savings_vs_avg > 0) {
+                <span class="card-saving">−{{ formatEur(r.savings_vs_avg) }} vs avg</span>
+              } @else if (r.savings_vs_avg < 0) {
+                <span class="card-pricier">+{{ formatEur(-r.savings_vs_avg) }} vs avg</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </aside>
+
+  <!-- Map -->
+  <div #mapEl class="map-el"></div>
+
+</div>

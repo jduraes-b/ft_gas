@@ -1,0 +1,120 @@
+<div class="travel-wrapper">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h2 class="sidebar-title">Travel Plan</h2>
+
+    <div class="route-inputs">
+      <div class="input-group">
+        <label class="input-label">From</label>
+        <input class="route-input" type="text"
+          [value]="fromQuery()"
+          (input)="fromQuery.set($any($event.target).value)"
+          placeholder="Start — city or address"
+          (keydown.enter)="planRoute()" />
+      </div>
+      <div class="input-divider">↓</div>
+      <div class="input-group">
+        <label class="input-label">To</label>
+        <input class="route-input" type="text"
+          [value]="toQuery()"
+          (input)="toQuery.set($any($event.target).value)"
+          placeholder="End — city or address"
+          (keydown.enter)="planRoute()" />
+      </div>
+    </div>
+
+    <div class="options">
+      @if (fuelTypes().length > 0) {
+        <div class="option-row">
+          <label>Fuel type</label>
+          <select [value]="selectedFuelTypeId() ?? ''" (change)="onFuelTypeChange($any($event.target).value)">
+            <option value="">Any</option>
+            @for (ft of fuelTypes(); track ft.fuel_type_id) {
+              <option [value]="ft.fuel_type_id">{{ ft.fuel_type }}</option>
+            }
+          </select>
+        </div>
+
+        @if (selectedFuelTypeId()) {
+          <div class="option-row">
+            <label>Tank size</label>
+            <div class="tank-input-wrap">
+              <input type="number" [value]="tankLiters()"
+                (change)="onTankChange($any($event.target).value)" min="5" max="200" />
+              <span class="tank-unit">L</span>
+            </div>
+          </div>
+        }
+      }
+
+      <div class="option-row option-row--range">
+        <label>Corridor <strong>{{ corridorKm() }} km</strong></label>
+        <input type="range" min="1" max="30" [value]="corridorKm()"
+          (input)="corridorKm.set(+$any($event.target).value)" />
+      </div>
+    </div>
+
+    <button class="btn-plan" (click)="planRoute()" [disabled]="planning()">
+      {{ planning() ? 'Planning...' : 'Plan Route' }}
+    </button>
+
+    @if (planError()) {
+      <p class="plan-error">{{ planError() }}</p>
+    }
+
+    @if (routeDistanceKm() !== null) {
+      <div class="route-summary">
+        <div class="summary-row">
+          <span class="summary-label">Route distance</span>
+          <span class="summary-val">{{ routeDistanceKm() }} km</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Stations found</span>
+          <span class="summary-val">{{ stations().length }}</span>
+        </div>
+        @if (bestStation() && bestSavings() !== null && bestSavings()! > 0) {
+          <div class="best-deal">
+            <div class="best-deal-title">Best deal en route</div>
+            <div class="best-deal-station">{{ bestStation()!.brand }} — {{ bestStation()!.city }}</div>
+            <div class="best-deal-price">
+              {{ formatPrice(bestStation()!.current_price!) }}
+              <span class="best-deal-savings">save €{{ bestSavings()!.toFixed(2) }} per fill vs avg</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (stations().length > 0) {
+      <div class="stations-list">
+        @for (s of stations(); track s.id) {
+          <div class="station-card"
+            [class.station-card--active]="selectedStation()?.id === s.id"
+            (click)="selectStation(s)">
+            <div class="card-top">
+              <span class="card-brand">{{ s.brand }}</span>
+              @if (s.current_price != null) {
+                <span class="card-price">{{ formatPrice(s.current_price) }}</span>
+              }
+            </div>
+            <div class="card-name">{{ s.name }}</div>
+            <div class="card-meta">{{ s.city }} · {{ s.min_dist_km }} km off route</div>
+            <div class="card-links">
+              @if (s.savings_per_fill && s.savings_per_fill > 0) {
+                <span class="card-savings">💰 Save €{{ s.savings_per_fill.toFixed(2) }}</span>
+              }
+              <a class="card-maps-link" [href]="mapsUrl(s)" target="_blank" rel="noopener noreferrer" (click)="$event.stopPropagation()">Maps ↗</a>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (routeDistanceKm() !== null && !planning()) {
+      <p class="no-stations">No stations found within {{ corridorKm() }} km of this route. Try increasing the corridor.</p>
+    }
+  </aside>
+
+  <!-- Map -->
+  <div #mapEl class="map-el"></div>
+
+</div>

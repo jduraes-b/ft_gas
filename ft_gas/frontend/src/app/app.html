@@ -1,0 +1,23 @@
+﻿<header class="app-header">
+  <div class="header-inner">
+    <a class="logo" routerLink="/">ft_gas</a>
+    <nav class="nav">
+      <a routerLink="/" routerLinkActive="nav-active" [routerLinkActiveOptions]="{exact:true}">Map</a>
+      <a routerLink="/fill" routerLinkActive="nav-active">Fill Tank</a>
+      <a routerLink="/travel" routerLinkActive="nav-active">Travel</a>
+      <a routerLink="/list" routerLinkActive="nav-active">List</a>
+    </nav>
+    <div class="header-actions">
+      @if (syncMessage()) {
+        <span class="sync-msg">{{ syncMessage() }}</span>
+      }
+      <button class="btn-sync" (click)="startSync()" [disabled]="syncing()">
+        {{ syncing() ? "Syncing..." : "Sync Data" }}
+      </button>
+    </div>
+  </div>
+</header>
+
+<main [class]="isMapRoute() ? '' : 'app-main'">
+  <router-outlet />
+</main>

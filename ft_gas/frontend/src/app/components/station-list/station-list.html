@@ -1,0 +1,70 @@
+<div class="station-list">
+  <div class="filters">
+    <h2>Gas Stations</h2>
+    <div class="filter-row">
+      <select [value]="selectedDistrict()" (change)="onDistrictChange($any($event.target).value)">
+        <option value="">All Districts</option>
+        @for (d of districts(); track d) {
+          <option [value]="d">{{ d }}</option>
+        }
+      </select>
+
+      <select [value]="selectedBrand()" (change)="onBrandChange($any($event.target).value)">
+        <option value="">All Brands</option>
+        @for (b of brands(); track b.id) {
+          <option [value]="b.name">{{ b.name }}</option>
+        }
+      </select>
+
+      <select [value]="selectedFuelTypeId() ?? ''" (change)="onFuelTypeChange($any($event.target).value)">
+        <option value="">Price: any fuel</option>
+        @for (ft of fuelTypes(); track ft.fuel_type_id) {
+          <option [value]="ft.fuel_type_id">{{ ft.fuel_type }}</option>
+        }
+      </select>
+
+      @if (selectedDistrict() || selectedBrand()) {
+        <button class="btn-clear" (click)="clearFilters()">Clear</button>
+      }
+
+      <span class="count">{{ filteredStations().length }} stations</span>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading">Loading stations...</div>
+  } @else if (error()) {
+    <div class="error">{{ error() }}</div>
+  } @else if (filteredStations().length === 0) {
+    <div class="empty">No stations found.</div>
+  } @else {
+    <div class="grid">
+      @for (station of filteredStations(); track station.id) {
+        <a class="card"
+          [routerLink]="['/stations', station.id]"
+          [class.card--cheapest]="station.id === cheapestId()"
+          [class.card--worst]="station.id === worstId()">
+          <div class="card-header-row">
+            <span class="card-brand">{{ station.brand || 'Unknown' }}</span>
+            @if (station.id === cheapestId()) {
+              <span class="card-award" title="Cheapest in this view">🏆</span>
+            } @else if (station.id === worstId()) {
+              <span class="card-award" title="Priciest in this view">💩</span>
+            }
+          </div>
+          @if (station.current_price != null) {
+            <div class="card-price">{{ formatPrice(station.current_price) }}/L</div>
+          }
+          <div class="card-name">{{ station.name }}</div>
+          <div class="card-location">
+            <span class="icon">📍</span>
+            {{ station.city }}, {{ station.district }}
+          </div>
+          @if (station.address) {
+            <div class="card-address">{{ station.address }}</div>
+          }
+        </a>
+      }
+    </div>
+  }
+</div>

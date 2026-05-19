@@ -1,0 +1,43 @@
+<div class="station-detail">
+  <a class="back" routerLink="/">← Back to stations</a>
+
+  @if (loading()) {
+    <div class="loading">Loading prices...</div>
+  } @else if (error()) {
+    <div class="error">{{ error() }}</div>
+  } @else {
+    @if (station(); as s) {
+      <div class="header">
+        <div class="brand">{{ s.brand || 'Unknown Brand' }}</div>
+        <h1>{{ s.name }}</h1>
+        <div class="meta">
+          <span>📍 {{ s.address }}, {{ s.city }}, {{ s.district }}</span>
+          @if (s.postal_code) {
+            <span>{{ s.postal_code }}</span>
+          }
+          @if (s.latitude && s.longitude) {
+            <a class="maps-link" [href]="mapsUrl()" target="_blank" rel="noopener">View on Maps ↗</a>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="prices-section">
+      <h2>Fuel Prices</h2>
+
+      @if (prices().length === 0) {
+        <p class="empty">No price data available for this station.</p>
+      } @else {
+        <div class="prices-grid">
+          @for (p of prices(); track p.fuel_code) {
+            <div class="price-card">
+              <div class="fuel-name">{{ p.fuel_type }}</div>
+              <div class="fuel-price">{{ formatPrice(p.price) }}</div>
+              <div class="fuel-date">Updated {{ formatDate(p.date_recorded) }}</div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

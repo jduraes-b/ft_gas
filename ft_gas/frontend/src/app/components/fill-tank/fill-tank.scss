@@ -1,0 +1,440 @@
+:host {
+  display: block;
+}
+
+.fill-wrapper {
+  display: flex;
+  height: calc(100vh - 52px);
+}
+
+/* ---- Sidebar ---- */
+/* Use block layout — block elements stack naturally and
+   overflow-y:auto can scroll freely without flex shrinkage issues */
+.sidebar {
+  width: 320px;
+  flex-shrink: 0;
+  background: #fff;
+  border-right: 1px solid #eee;
+  overflow-y: auto;
+  z-index: 10;
+  padding: 16px;
+  box-sizing: border-box;
+  display: block;  /* explicit block, NOT flex */
+}
+
+.sidebar > * {
+  display: block;  /* keep all direct children as blocks */
+  margin-bottom: 10px;
+}
+
+.sidebar > *:last-child {
+  margin-bottom: 0;
+}
+
+
+.sidebar-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0;
+}
+
+.sidebar-subtitle {
+  font-size: 0.78rem;
+  color: #888;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #bbb;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.required {
+  background: #fff3cd;
+  color: #856404;
+  font-size: 0.62rem;
+  padding: 1px 5px;
+  border-radius: 3px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ---- Location search ---- */
+.search-row {
+  display: flex;
+  gap: 5px;
+}
+
+.route-input {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  outline: none;
+
+  &:focus {
+    border-color: #1a6bb5;
+  }
+}
+
+.btn-icon {
+  padding: 7px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  transition: background 0.15s;
+
+  &:hover:not(:disabled) {
+    background: #f5f5f5;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-locate {
+  background: #fff7f7;
+  border-color: #e63946;
+}
+
+.plan-error {
+  font-size: 0.8rem;
+  color: #c0303b;
+  margin: 0;
+  background: #fff0f0;
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+
+/* ---- Fuel type select ---- */
+.full-select {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.86rem;
+  background: white;
+  cursor: pointer;
+  outline: none;
+
+  &:focus {
+    border-color: #1a6bb5;
+  }
+}
+
+/* ---- Car params ---- */
+.params-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.param-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    font-size: 0.74rem;
+    color: #777;
+  }
+}
+
+.param-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  input[type='number'] {
+    flex: 1;
+    padding: 6px 7px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    outline: none;
+    min-width: 0;
+
+    &:focus {
+      border-color: #1a6bb5;
+    }
+  }
+}
+
+.param-unit {
+  font-size: 0.74rem;
+  color: #aaa;
+  white-space: nowrap;
+}
+
+/* ---- Radius ---- */
+.option-row--range {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: #555;
+  }
+
+  input[type='range'] {
+    accent-color: #1a6bb5;
+    width: 100%;
+  }
+}
+
+/* ---- Avg reference ---- */
+.avg-ref {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f7f8fc;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.avg-ref-label {
+  font-size: 0.78rem;
+  color: #888;
+}
+
+.avg-ref-val {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+/* ---- Best deal card ---- */
+.best-deal {
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1.5px solid;
+
+  &--saving {
+    background: #edfaf3;
+    border-color: #b2dfce;
+  }
+
+  &--losing {
+    background: #fff8f0;
+    border-color: #f5cba7;
+  }
+}
+
+.best-deal-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #1a7a3f;
+
+  .best-deal--losing & {
+    color: #a04000;
+  }
+}
+
+.best-deal-brand {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.best-deal-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.76rem;
+  color: #666;
+}
+
+.best-deal-total {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-top: 2px;
+}
+
+.best-deal-saving {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1a7a3f;
+}
+
+.best-deal-pricier {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #a04000;
+}
+
+/* ---- Results list ---- */
+.results-list {
+  display: block;  /* block, never shrinks */
+  padding-bottom: 16px;
+}
+
+.result-card {
+  display: block;  /* block layout — cannot collapse */
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  background: #f8f8f8;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: border-color 0.15s, background 0.15s;
+
+  &:hover { background: #f0f4ff; border-color: #1a6bb5; }
+  &--active { background: #e8f0ff; border-color: #1a6bb5; }
+  &--best { background: #f0fbf5; border-color: #b2dfce; }
+}
+
+/* flat header row: badge | brand (flex-1) | total */
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 3px;
+}
+
+.rank-badge {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: #eee;
+  color: #777;
+  white-space: nowrap;
+
+  &.rank-best { background: #ffd700; color: #5a4000; }
+  &.rank-2nd  { background: #d0d0d0; color: #444; }
+  &.rank-3rd  { background: #e8a87c; color: #5a2000; }
+}
+
+.card-brand {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #e63946;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-total {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  flex-shrink: 0;
+}
+
+.card-name {
+  font-size: 0.84rem;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+
+/* meta row: city·km (flex-1) | Maps link */
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: #999;
+  margin-bottom: 4px;
+}
+
+.card-maps-link {
+  font-size: 0.74rem;
+  color: #1a6bb5;
+  text-decoration: none;
+  flex-shrink: 0;
+
+  &:hover { text-decoration: underline; }
+}
+
+.card-breakdown {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: #bbb;
+  margin-bottom: 3px;
+}
+
+.breakdown-sep { color: #ccc; }
+
+/* price + savings in a row */
+.card-price-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-price-tag {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.card-saving {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #1a7a3f;
+}
+
+.card-pricier {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #c0303b;
+}
+
+/* ---- Map ---- */
+.map-el {
+  flex: 1;
+  min-width: 0;
+}
+
+:host ::ng-deep .station-div-icon span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: white;
+  font-weight: 700;
+  font-size: 0.85rem;
+  border: 2px solid rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: transform 0.1s;
+  user-select: none;
+
+  &:hover {
+    transform: scale(1.15);
+  }
+}

@@ -1,0 +1,49 @@
+services:
+  database:
+    image: mariadb:latest
+    container_name: ft_gas-database
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: ft_gas
+      MYSQL_USER: gasuser
+      MYSQL_PASSWORD: gaspassword
+    ports:
+      - "3306:3306"  # Optional: for external access
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./backend/database:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - ft_gas-network
+
+  # frontend:  # Uncomment when Angular app is ready
+  #   container_name: ft_gas-frontend
+  #   build: ./frontend
+  #   ports:
+  #     - "4200:80"
+  #   depends_on:
+  #     - backend
+  #   networks:
+  #     - ft_gas-network
+
+  backend:
+    build: ./backend
+    container_name: ft_gas-backend
+    ports:
+      - "3000:3000"
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - ft_gas-network
+
+volumes:
+  mariadb_data:
+networks:
+  ft_gas-network:
+    driver: bridge
